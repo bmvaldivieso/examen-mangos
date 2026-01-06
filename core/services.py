@@ -2,6 +2,7 @@ from .models import LoteCultivo, ProcesoTransformacion, LogisticaEnvio
 from django.db import transaction
 from django.core.exceptions import ValidationError
 import uuid
+from .repositories import LoteRepository
 
 class TrazabilidadService:
     """
@@ -11,17 +12,15 @@ class TrazabilidadService:
 
     @staticmethod
     def crear_lote_origen(data):
-        # Regla de Negocio 1: Generar código único automático
         codigo = f"MNG-{str(uuid.uuid4())[:8].upper()}"
-        
-        lote = LoteCultivo(
+
+        lote = LoteCultivo.objects.create(
             variedad=data['variedad'],
             finca_origen=data['finca_origen'],
             fecha_cosecha=data['fecha_cosecha'],
             cantidad_kg=data['cantidad_kg'],
             codigo_trazabilidad=codigo
         )
-        lote.save()
         return lote
 
     @staticmethod
@@ -79,3 +78,7 @@ class TrazabilidadService:
             'procesos': procesos,
             'envio': envio
         }
+
+    @staticmethod
+    def listar_lotes():
+        return LoteRepository.listar()

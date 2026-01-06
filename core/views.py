@@ -7,20 +7,25 @@ from .models import LoteCultivo
 
 # LISTAR Y CREAR LOTES (INICIO)
 def dashboard(request):
-    # Tier 2 llama a Tier 3 (via ORM directo para lectura simple o via Service)
-    lotes = LoteCultivo.objects.all().order_by('-id')
+    lotes = TrazabilidadService.listar_lotes()  # ✅
     return render(request, 'core/dashboard.html', {'lotes': lotes})
 
 def crear_lote(request):
     if request.method == 'POST':
         form = LoteForm(request.POST)
         if form.is_valid():
-            # LLAMADA A LA LÓGICA DE NEGOCIO (Service)
-            TrazabilidadService.crear_lote_origen(form.cleaned_data)
-            return redirect('dashboard')
+            try:
+                TrazabilidadService.crear_lote_origen(form.cleaned_data)
+                return redirect('dashboard')
+            except ValidationError as e:
+                messages.error(request, e.message)
     else:
         form = LoteForm()
-    return render(request, 'core/form_generic.html', {'form': form, 'title': 'Registrar Cosecha (Origen)'})
+
+    return render(request, 'core/form_generic.html', {
+        'form': form,
+        'title': 'Registrar Cosecha (Origen)'
+    })
 
 # GESTIÓN DE PROCESOS
 def agregar_proceso(request, lote_id):

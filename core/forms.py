@@ -1,11 +1,13 @@
 from django import forms
 from .models import LoteCultivo, ProcesoTransformacion, LogisticaEnvio
 
-class LoteForm(forms.ModelForm):
-    class Meta:
-        model = LoteCultivo
-        exclude = ['codigo_trazabilidad'] # El servicio lo genera
-        widgets = {'fecha_cosecha': forms.DateInput(attrs={'type': 'date'})}
+class LoteForm(forms.Form):
+    variedad = forms.CharField(max_length=50)
+    finca_origen = forms.CharField(max_length=100)
+    fecha_cosecha = forms.DateField(
+        widget=forms.DateInput(attrs={'type': 'date'})
+    )
+    cantidad_kg = forms.DecimalField(max_digits=10, decimal_places=2)
 
 class ProcesoForm(forms.ModelForm):
     class Meta:
